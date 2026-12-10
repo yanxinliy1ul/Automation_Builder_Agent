@@ -40,7 +40,8 @@ what goes wrong today, what a good result looks like. Write `open-questions`, `a
 Note every system the process touches (for example SharePoint, Outlook, Databricks, SAP): they will need credentials.
 When the documents are complete, summarise them in plain words and call `request_phase_change`.""",
     "specify": """Current phase: SPECIFY.
-Goal: turn the confirmed understanding into the Task Card (8 boxes). Fill `task-card` from its template.
+Goal: make the domain expert's business knowledge explicit as a specification: the Task Card (8 boxes).
+Fill `task-card` from its template.
 Be concrete about inputs, outputs, rules, the AI's task and autonomy, human review and acceptance cases.
 Explain each box to the user in one sentence and confirm the content with them.
 When the Task Card is complete, summarise it and call `request_phase_change`.""",
@@ -55,6 +56,29 @@ When the Task Card is complete, summarise it and call `request_phase_change`."""
 4. Review: read the workflow back with `get_workflow`, fill `conformance-report` with evidence levels,
    and tell the user how to test it themselves in n8n (open link, click "Execute workflow", check the output).""",
 }
+
+
+# Research artifacts loaded into the prompt per phase (code-enforced, not left to the model).
+PHASE_REFERENCES = {
+    "understand": ("references/enablement-framework.md",),
+    "specify": ("references/enablement-framework.md",),
+    "build": (
+        "references/reference-architecture.md",
+        "references/design-principles.md",
+        "references/architecture-checklist.md",
+    ),
+}
+
+
+def phase_references(phase: str, skills: SkillLibrary) -> list[str]:
+    sections = []
+    for path in PHASE_REFERENCES.get(phase, ()):
+        try:
+            text = skills.read("enterprise-architecture", path)
+        except (KeyError, FileNotFoundError):
+            text = "(not installed)"
+        sections.append(f"=== enterprise-architecture/{path} (apply it; quote it when you rely on it) ===\n{text}")
+    return sections
 
 
 def system_prompt(state: AgentState, skills: SkillLibrary) -> str:
@@ -78,5 +102,6 @@ def system_prompt(state: AgentState, skills: SkillLibrary) -> str:
         "Workflows created in this session: " + (", ".join(f"{k} ({v})" for k, v in workflows.items()) or "none"),
         "Available skills (read with read_skill):\n" + skills.catalog(),
         "=== enterprise-architecture/SKILL.md ===\n" + enterprise_skill,
+        *phase_references(phase, skills),
     ]
     return "\n\n".join(s for s in sections if s)

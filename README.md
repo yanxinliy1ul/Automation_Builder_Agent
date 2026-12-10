@@ -14,23 +14,14 @@ flowchart LR
   D --> E[Review<br/>conformance report]
 ```
 
-| Step | What happens | Who acts |
-|---|---|---|
-| 0 Connect | Asks for the n8n address and a personal API key, with click-by-click instructions, then tests the connection. Deterministic (no LLM). | User pastes, agent checks |
-| 1 Understand | Interviews the user and writes `open-questions`, `as-is-process`, `qualification` from `templates/` | Agent asks, user answers |
-| 2 Specify | Writes the Task Card | Agent drafts, user confirms |
-| 3 Build | Writes `workflow-design`, guides the user through creating every missing **credential in the n8n UI**, creates or updates the workflow as an unpublished draft, then reviews it in `conformance-report` | Agent builds, user approves each change |
+| Phase | What happens | **Output** | Research artifacts loaded (automatically) | Who confirms |
+|---|---|---|---|---|
+| 0 Connect | Identifies the user's n8n (Sandbox / Development), guides them to an API key, tests the connection. Deterministic (no LLM). | A verified connection | — | — |
+| 1 Understand | Captures the domain expert's tacit knowledge of the current process and checks, step by step, whether AI fits. | **As-is process with Go/No-Go per step**: `as-is-process.md` (current process), `qualification.md` (Gate, Q0, Q1–Q4), `open-questions.md` (status, questions, decisions) | Enablement framework | Domain expert |
+| 2 Specify | Makes the business knowledge explicit and turns it into a **specification**: facts, fixed rules, AI instructions, allowed actions, human checks, acceptance cases. | **Specification** = Task Card: `task-card.md` (8 boxes) | Enablement framework | Domain expert (G-05) |
+| 3 Build | Designs the workflow against the architecture, guides the user through every missing **credential in the n8n UI**, writes the workflow as an unpublished draft, reviews it. | **AI workflow** = the n8n workflow on the user's instance, plus `workflow-design.md` (AC01–AC12, DP01–DP11) and `conformance-report.md` (checklist with evidence) | Reference architecture, design principles, architecture checklist | User approves each write; domain expert accepts |
 
-### What each phase produces
-
-| Phase | Question it answers | Documents (from `templates/`) | Who confirms |
-|---|---|---|---|
-| 0 Connect | Which n8n is yours? | — (connection only) | — |
-| 1 Understand | How does the process work today, and which steps are worth automating, with or without AI? | `open-questions` (status, questions, decisions), `as-is-process` (current process step by step), `qualification` (Gate, Q0 Go/No-Go per step, Q1–Q4) | Domain expert |
-| 2 Specify | What exactly should the solution do? | `task-card` (the specification: 8 boxes: goal, trigger, facts, fixed rules, AI prompts, allowed actions, human check, acceptance cases) | Domain expert (G-05) |
-| 3 Build | How is it built and does it conform? | `workflow-design` (nodes mapped to AC01–AC12 and DP01–DP11), **the n8n workflow** (unpublished draft on the user's instance), `conformance-report` (checklist with evidence) | User approves each write; acceptance by the domain expert |
-
-The n8n workflow is the AI-enabled automation itself. AI is used only in the steps that need it (Q1); everything else is standard automation.
+The AI workflow is the automation itself: AI is used only in the steps that need semantic interpretation (Q1); everything else is standard automation. The research artifacts are put into the model's instructions by code for each phase, not left to the model to look up (`prompts.py`, `PHASE_REFERENCES`).
 
 The domain knowledge comes from `skills/`: the `enterprise-architecture` skill (reference architecture, DP01–DP11, enablement framework, checklist) and the official n8n skills. Specification templates are in `templates/`.
 

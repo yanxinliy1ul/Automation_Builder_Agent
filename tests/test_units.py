@@ -109,3 +109,15 @@ def test_credentials_403_falls_back_to_not_supported():
         client.list_credentials()
     with pytest.raises(N8nError):  # other 403s stay errors
         client.list_workflows()
+
+
+def test_phase_prompts_load_research_artifacts(settings):
+    from n8n_builder_agent.prompts import system_prompt
+
+    lib = SkillLibrary(settings.skills_dir, settings.templates_dir)
+    understand = system_prompt({"phase": "understand"}, lib)
+    build = system_prompt({"phase": "build"}, lib)
+    assert "Enablement Framework" in understand and "DP11 Separated" not in understand
+    for marker in ("Reference Architecture for Enterprise Agentic AI Workflows",
+                   "DP11 Separated, access-bounded integration", "references/architecture-checklist.md"):
+        assert marker in build
