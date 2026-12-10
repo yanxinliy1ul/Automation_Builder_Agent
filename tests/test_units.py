@@ -121,3 +121,12 @@ def test_phase_prompts_load_research_artifacts(settings):
     for marker in ("Reference Architecture for Enterprise Agentic AI Workflows",
                    "DP11 Separated, access-bounded integration", "references/architecture-checklist.md"):
         assert marker in build
+
+
+def test_specify_prompt_loads_architecture_and_principles(settings):
+    from n8n_builder_agent.prompts import system_prompt
+
+    specify = system_prompt({"phase": "specify"}, SkillLibrary(settings.skills_dir, settings.templates_dir))
+    for marker in ("Enablement Framework", "Reference Architecture for Enterprise Agentic AI Workflows",
+                   "DP11 Separated, access-bounded integration"):
+        assert marker in specify
