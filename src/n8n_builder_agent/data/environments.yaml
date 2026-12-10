@@ -1,0 +1,26 @@
+# Known n8n environments of the company platform (see the n8n product overview page).
+# buildable: false = the agent refuses to connect there for building.
+# Host names: Development observed in use; Sandbox and Production follow the
+# documented short names (i1-s, i1) and must be verified.
+
+- host: i1-s.n8n.bosch.com
+  name: Sandbox
+  buildable: true
+  note: >-
+    Free environment to learn and test, in your personal space. Workflows cannot be
+    published here, so nothing runs automatically and there are no execution costs.
+
+- host: i1-d.n8n.bosch.com
+  name: Development
+  buildable: true
+  note: >-
+    Productive Dev/Test environment with team projects (paid per n8n developer).
+    The agent only creates unpublished drafts. Publishing is your decision: every
+    execution of a published workflow costs 0.03 EUR.
+
+- host: i1.n8n.bosch.com
+  name: Production
+  buildable: false
+  note: >-
+    Production receives new workflow versions automatically from Development.
+    Build and change workflows in Development, never directly in Production.
