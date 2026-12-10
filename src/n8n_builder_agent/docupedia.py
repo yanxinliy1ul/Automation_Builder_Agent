@@ -45,6 +45,11 @@ class DocupediaClient:
             raise DocupediaError(f"Could not reach Docupedia ({type(exc).__name__}).") from None
         if response.status_code in (401, 403):
             raise DocupediaError(f"Docupedia refused access ({response.status_code}).")
+        if response.status_code == 429:
+            raise DocupediaError(
+                "Docupedia rate limit reached (429). Anonymous access is limited; configure a token. "
+                "Continue without Docupedia and say that company-specific details are unverified."
+            )
         if response.status_code == 404:
             raise DocupediaError("Page not found or not visible.")
         if response.status_code >= 400:

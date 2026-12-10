@@ -104,6 +104,7 @@ For company-specific questions (access, environment, costs, connecting systems, 
 
 - Only spaces listed in `DOCUPEDIA_SPACES` are searched and read. A page from any other space is refused, even by ID.
 - No write methods exist.
+- Anonymous access works for the `n8n` space but hits the rate limit (HTTP 429) after a few requests (observed 2026-12-10). Real use needs a token.
 - Token: `DOCUPEDIA_TOKEN` (service account), or per conversation via `agent.set_docupedia_token(thread_id, token)` (e.g. passed by the host via SSO). **OPEN:** which of the two is decided with the supervisor.
 - This is separate from workflows that use Docupedia: those connect with the user's own n8n credential (see `data/credential_catalog.yaml`).
 
