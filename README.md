@@ -21,6 +21,17 @@ flowchart LR
 | 2 Specify | Writes the Task Card | Agent drafts, user confirms |
 | 3 Build | Writes `workflow-design`, guides the user through creating every missing **credential in the n8n UI**, creates or updates the workflow as an unpublished draft, then reviews it in `conformance-report` | Agent builds, user approves each change |
 
+### What each phase produces
+
+| Phase | Question it answers | Documents (from `templates/`) | Who confirms |
+|---|---|---|---|
+| 0 Connect | Which n8n is yours? | — (connection only) | — |
+| 1 Understand | How does the process work today, and which steps are worth automating, with or without AI? | `open-questions` (status, questions, decisions), `as-is-process` (current process step by step), `qualification` (Gate, Q0 Go/No-Go per step, Q1–Q4) | Domain expert |
+| 2 Specify | What exactly should the solution do? | `task-card` (the specification: 8 boxes: goal, trigger, facts, fixed rules, AI prompts, allowed actions, human check, acceptance cases) | Domain expert (G-05) |
+| 3 Build | How is it built and does it conform? | `workflow-design` (nodes mapped to AC01–AC12 and DP01–DP11), **the n8n workflow** (unpublished draft on the user's instance), `conformance-report` (checklist with evidence) | User approves each write; acceptance by the domain expert |
+
+The n8n workflow is the AI-enabled automation itself. AI is used only in the steps that need it (Q1); everything else is standard automation.
+
 The domain knowledge comes from `skills/`: the `enterprise-architecture` skill (reference architecture, DP01–DP11, enablement framework, checklist) and the official n8n skills. Specification templates are in `templates/`.
 
 ## Integration (host platform)
