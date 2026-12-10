@@ -58,26 +58,19 @@ When the Task Card is complete, summarise it and call `request_phase_change`."""
 }
 
 
-# Research artifacts loaded into the prompt per phase (code-enforced, not left to the model).
-PHASE_REFERENCES = {
-    "understand": ("references/enablement-framework.md",),
-    # Task Card boxes follow the architecture: Box 5 (DP03), Box 6 (DP11), Box 7 (DP06, DP07) ...
-    "specify": (
-        "references/enablement-framework.md",
-        "references/reference-architecture.md",
-        "references/design-principles.md",
-    ),
-    "build": (
-        "references/reference-architecture.md",
-        "references/design-principles.md",
-        "references/architecture-checklist.md",
-    ),
-}
+# The complete enterprise-architecture skill is put into the prompt in EVERY phase
+# (code-enforced, not left to the model). SKILL.md is added separately.
+ENTERPRISE_REFERENCES = (
+    "references/enablement-framework.md",
+    "references/reference-architecture.md",
+    "references/design-principles.md",
+    "references/architecture-checklist.md",
+)
 
 
 def phase_references(phase: str, skills: SkillLibrary) -> list[str]:
     sections = []
-    for path in PHASE_REFERENCES.get(phase, ()):
+    for path in ENTERPRISE_REFERENCES:
         try:
             text = skills.read("enterprise-architecture", path)
         except (KeyError, FileNotFoundError):

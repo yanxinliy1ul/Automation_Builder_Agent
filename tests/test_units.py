@@ -111,22 +111,15 @@ def test_credentials_403_falls_back_to_not_supported():
         client.list_workflows()
 
 
-def test_phase_prompts_load_research_artifacts(settings):
+def test_every_phase_loads_the_complete_enterprise_skill(settings):
     from n8n_builder_agent.prompts import system_prompt
 
     lib = SkillLibrary(settings.skills_dir, settings.templates_dir)
-    understand = system_prompt({"phase": "understand"}, lib)
-    build = system_prompt({"phase": "build"}, lib)
-    assert "Enablement Framework" in understand and "DP11 Separated" not in understand
-    for marker in ("Reference Architecture for Enterprise Agentic AI Workflows",
-                   "DP11 Separated, access-bounded integration", "references/architecture-checklist.md"):
-        assert marker in build
-
-
-def test_specify_prompt_loads_architecture_and_principles(settings):
-    from n8n_builder_agent.prompts import system_prompt
-
-    specify = system_prompt({"phase": "specify"}, SkillLibrary(settings.skills_dir, settings.templates_dir))
-    for marker in ("Enablement Framework", "Reference Architecture for Enterprise Agentic AI Workflows",
-                   "DP11 Separated, access-bounded integration"):
-        assert marker in specify
+    for phase in ("understand", "specify", "build"):
+        prompt = system_prompt({"phase": phase}, lib)
+        for marker in ("# Enterprise Architecture Skill",                      # SKILL.md
+                       "Enablement Framework",                                 # enablement-framework.md
+                       "Reference Architecture for Enterprise Agentic AI Workflows",
+                       "DP11 Separated, access-bounded integration",           # design-principles.md
+                       "references/architecture-checklist.md"):
+            assert marker in prompt, (phase, marker)
